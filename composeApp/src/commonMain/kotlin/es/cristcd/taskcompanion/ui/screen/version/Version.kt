@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateMap
@@ -40,8 +41,11 @@ import ir.ehsannarmani.compose_charts.models.AnimationMode
 import ir.ehsannarmani.compose_charts.models.BarProperties
 import ir.ehsannarmani.compose_charts.models.Bars
 import ir.ehsannarmani.compose_charts.models.Pie
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
 import org.jetbrains.compose.resources.painterResource
 import task_companion.composeapp.generated.resources.*
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.ExperimentalTime
 
 
@@ -278,7 +282,7 @@ fun RowChartByCategory(analytics: IssueListAnalytics) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
 fun IssueTable(
     issues: LazyPagingItems<RedmineIssue>,
@@ -299,18 +303,25 @@ fun IssueTable(
         item {
             Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface), verticalAlignment = Alignment.CenterVertically) {
                 if (onQueryChange != null) {
+                    val queryState = rememberTextFieldState(query)
+                    LaunchedEffect(queryState) {
+                        snapshotFlow { queryState.text.toString() }
+                            .debounce(300.milliseconds)
+                            .collect { onQueryChange(it) }
+                    }
                     OutlinedTextField(
-                        modifier = Modifier.padding(8.dp).weight(1f).height(IntrinsicSize.Min),
-                        shape = MaterialTheme.shapes.large,
-                        value = query,
-                        onValueChange = onQueryChange,
-                        leadingIcon = { Icon(painterResource(Res.drawable.search_24px), contentDescription = null) },
+                        modifier = Modifier.padding(8.dp).weight(1f).height(38.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        state = queryState,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        leadingIcon = { Icon(painterResource(Res.drawable.search_24px), contentDescription = null, modifier = Modifier.height(20.dp)) },
                         trailingIcon = {
                             if (query.isNotBlank()) {
                                 IconButton(
                                     onClick = { onQueryChange("") },
                                     content = {
-                                        Icon(painterResource(Res.drawable.cancel_24px), contentDescription = null)
+                                        Icon(painterResource(Res.drawable.cancel_24px), contentDescription = null, modifier = Modifier.height(20.dp))
                                     })
                             }
                         },

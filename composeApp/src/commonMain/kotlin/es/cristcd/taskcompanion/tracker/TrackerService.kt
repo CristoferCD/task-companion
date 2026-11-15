@@ -106,7 +106,11 @@ object TrackerService {
 
     fun listLatestTaskTracked(): List<TaskDto> {
         return transaction {
-            val lastTask = Task.select(Task.start).orderBy(Task.start to SortOrder.DESC).limit(1).first()[Task.start]
+            val lastTask = Task.select(Task.start)
+                .orderBy(Task.start to SortOrder.DESC)
+                .limit(1)
+                .firstOrNull()?.get(Task.start) ?: return@transaction emptyList()
+
             val maxIdPerCode = Task.id.max()
             val recentTasks = Task.select(Task.code, maxIdPerCode)
                 .where {

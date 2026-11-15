@@ -9,24 +9,13 @@ import es.cristcd.taskcompanion.filter.form.ColumnSelectionForm
 import es.cristcd.taskcompanion.persistence.model.FollowedRedmineVersion
 import es.cristcd.taskcompanion.redmine.RedmineService
 import es.cristcd.taskcompanion.redmine.model.*
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import kotlin.collections.emptyList
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class VersionViewmodel : ViewModel() {
@@ -43,7 +32,7 @@ class VersionViewmodel : ViewModel() {
             val redmineVersion = RedmineService.getVersion(versionId)
             val project = redmineVersion.project.id?.let { RedmineService.getProject(it) }
             val visibleColumns = VisibleColumnsService.loadVisibleColumns(project)
-            val issuePager = query.debounce(300.milliseconds).flatMapLatest { searchQuery ->
+            val issuePager = query.flatMapLatest { searchQuery ->
                 Pager(
                     config = PagingConfig(
                         pageSize = 50,
