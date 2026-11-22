@@ -7,6 +7,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.insert
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.BadgedBox
 import androidx.compose.material.DropdownMenu
@@ -18,11 +24,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextEditorState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
@@ -30,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import es.cristcd.taskcompanion.core.CachedResult
+import es.cristcd.taskcompanion.events.ShortcutEvent
+import es.cristcd.taskcompanion.events.ShortcutEventBus
 import es.cristcd.taskcompanion.redmine.dto.ExtendedIssueDto
 import es.cristcd.taskcompanion.redmine.dto.JournalDetailDto
 import es.cristcd.taskcompanion.redmine.dto.JournalDto
@@ -39,6 +59,13 @@ import es.cristcd.taskcompanion.ui.common.FullscreenLoading
 import es.cristcd.taskcompanion.ui.common.PriorityIcon
 import es.cristcd.taskcompanion.ui.common.StatusBadge
 import es.cristcd.taskcompanion.ui.common.TimelineNode
+import es.cristcd.taskcompanion.ui.icons.format_bold
+import es.cristcd.taskcompanion.ui.icons.format_h1
+import es.cristcd.taskcompanion.ui.icons.format_h2
+import es.cristcd.taskcompanion.ui.icons.format_h3
+import es.cristcd.taskcompanion.ui.icons.format_italic
+import es.cristcd.taskcompanion.ui.icons.format_underlined
+import es.cristcd.taskcompanion.ui.icons.send
 import es.cristcd.taskcompanion.util.popBackStackIfResumed
 import es.cristcd.taskcompanion.util.trimToComposeLength
 import kotlinx.coroutines.launch
@@ -99,6 +126,7 @@ fun Issue(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val scope = rememberCoroutineScope()
+    var showCommentEditor by remember { mutableStateOf(false) }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -145,8 +173,11 @@ fun Issue(
             )
         },
         floatingActionButton = {
+            val showBottomScrollButton by remember {
+                derivedStateOf { (scrollState.maxValue - scrollState.value) > 12.dp.value }
+            }
             AnimatedVisibility(
-                visible = scrollState.canScrollForward,
+                visible = showBottomScrollButton,
                 enter = fadeIn() + slideInVertically(),
                 exit = fadeOut() + slideOutVertically()
             ) {
@@ -162,6 +193,11 @@ fun Issue(
                     FloatingActionButton(onClick = { scope.launch { scrollState.animateScrollTo(scrollState.maxValue) } }) {
                         Icon(painterResource(Res.drawable.arrow_downward_alt_24px), contentDescription = null)
                     }
+                }
+            }
+            if (!showBottomScrollButton && !showCommentEditor) {
+                FloatingActionButton(onClick = { showCommentEditor = true }) {
+                    Icon(painterResource(Res.drawable.add_24px), contentDescription = null)
                 }
             }
         },
@@ -181,45 +217,64 @@ fun Issue(
             }
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding(), bottom = innerPadding.calculateBottomPadding() + 12.dp, start = 12.dp, end = 12.dp)
-                .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()
+            .padding(top = innerPadding.calculateTopPadding(),
+                bottom = innerPadding.calculateBottomPadding() + 12.dp, start = 12.dp, end = 12.dp)) {
+            val windowHeight = maxHeight
+            Column(
+                modifier = Modifier.verticalScroll(scrollState),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
 
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PriorityIcon(issue.priority.name)
-                EditableStatusBadge(issue, onSelection = { onAction(IssueAction.UpdateAttribute(IssueForm(statusId = it.id))) })
-                Text(issue.createdOn?.toLocalDateTime(TimeZone.currentSystemDefault()).toString(), style = MaterialTheme.typography.labelMedium)
-                Text("Creado por: ${issue.author.name}", style = MaterialTheme.typography.labelMedium)
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectionContainer(modifier = Modifier.weight(1f, fill = true).padding(start = 8.dp)) {
-                    Text(issue.description.trimToComposeLength())
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PriorityIcon(issue.priority.name)
+                    EditableStatusBadge(
+                        issue,
+                        onSelection = { onAction(IssueAction.UpdateAttribute(IssueForm(statusId = it.id))) })
+                    Text(
+                        issue.createdOn?.toLocalDateTime(TimeZone.currentSystemDefault()).toString(),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Text("Creado por: ${issue.author.name}", style = MaterialTheme.typography.labelMedium)
                 }
-                IssueSidebar(
-                    issue,
-                    project,
-                    versions,
-                    updateAttribute = { onAction(IssueAction.UpdateAttribute(it)) },
-                    downloadFile = { onAction(IssueAction.DownloadFile(it)) },
-                    onRelationClick = { navController.navigate(Screen.Issue(it))}
-                )
-            }
 
-            HorizontalDivider()
-            Text("Comentarios: ", style = MaterialTheme.typography.titleSmall)
-            Column {
-                issue.journals.forEach { journal ->
-                    val icon = if (journal.details.isNotEmpty() && journal.notes.isNullOrBlank()) {
-                        Res.drawable.build_24px
-                    } else {
-                        Res.drawable.chat_bubble_24px
+                Spacer(Modifier.height(8.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SelectionContainer(modifier = Modifier.weight(1f, fill = true).padding(start = 8.dp)) {
+                        Text(issue.description.trimToComposeLength())
                     }
-                    TimelineNode(icon = icon) { modifier -> Journal(journal, modifier) }
+                    IssueSidebar(
+                        issue,
+                        project,
+                        versions,
+                        updateAttribute = { onAction(IssueAction.UpdateAttribute(it)) },
+                        downloadFile = { onAction(IssueAction.DownloadFile(it)) },
+                        onRelationClick = { navController.navigate(Screen.Issue(it)) }
+                    )
+                }
+
+                HorizontalDivider()
+                Text("Comentarios: ", style = MaterialTheme.typography.titleSmall)
+                Column {
+                    issue.journals.forEach { journal ->
+                        val icon = if (journal.details.isNotEmpty() && journal.notes.isNullOrBlank()) {
+                            Res.drawable.build_24px
+                        } else {
+                            Res.drawable.chat_bubble_24px
+                        }
+                        TimelineNode(icon = icon) { modifier -> Journal(journal, modifier) }
+                    }
+                }
+                if (showCommentEditor) {
+                    CommentForm(
+                        modifier = Modifier.heightIn(max = windowHeight - 12.dp),
+                        onSubmit = { onAction(IssueAction.UpdateAttribute(IssueForm(notes = it))) },
+                        onCancel = { showCommentEditor = false }
+                    )
                 }
             }
         }
@@ -484,4 +539,93 @@ fun String?.abbreviate(maxLength: Int): String {
     if (this.isNullOrBlank()) return ""
 
     return if (length > maxLength) substring(0, maxLength - 4) + "..." else this
+}
+
+@Composable
+fun CommentForm(modifier: Modifier = Modifier, onSubmit: (String) -> Unit, onCancel: () -> Unit) {
+
+    val commentFocusRequester = remember { FocusRequester() }
+    val viewRequester = remember { BringIntoViewRequester() }
+    var fieldFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        commentFocusRequester.requestFocus()
+    }
+    LaunchedEffect(fieldFocused) {
+        if (fieldFocused) viewRequester.bringIntoView()
+    }
+    val commentState = rememberTextFieldState("")
+
+    Column(modifier.padding(4.dp).clip(MaterialTheme.shapes.medium)
+        .background(MaterialTheme.colorScheme.surfaceVariant)
+        .bringIntoViewRequester(viewRequester)
+        .onPreviewKeyEvent { ev ->
+            if (ev.key == Key.Escape && ev.type == KeyEventType.KeyUp) {
+                commentState.clearText()
+                onCancel()
+                true
+            }
+            false
+        }) {
+        Row {
+            FormatIconButton(format_bold, onClick = {
+                commentState.wrapSelection("*")
+            })
+            FormatIconButton(format_italic, onClick = {
+                commentState.wrapSelection("_")
+            })
+            FormatIconButton(format_underlined, onClick = {
+                commentState.wrapSelection("+")
+            })
+            FormatIconButton(format_h1, onClick = {
+                commentState.edit {
+                    insert(originalSelection.min, "h1. ")
+                    selection = TextRange(originalSelection.min + 4, originalSelection.max + 4)
+                }
+            })
+            FormatIconButton(format_h2, onClick = {
+                commentState.edit {
+                    insert(originalSelection.min, "h2. ")
+                    selection = TextRange(originalSelection.min + 4, originalSelection.max + 4)
+                }
+            })
+            FormatIconButton(format_h3, onClick = {
+                commentState.edit {
+                    insert(originalSelection.min, "h3. ")
+                    selection = TextRange(originalSelection.min + 4, originalSelection.max + 4)
+                }
+            })
+        }
+        OutlinedTextField(
+            state = commentState,
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false).padding(horizontal = 12.dp)
+                .heightIn(min = 200.dp).background(MaterialTheme.colorScheme.surface)
+                .focusRequester(commentFocusRequester)
+                .onFocusChanged { fieldFocused = it.isFocused }
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            IconButton(
+                onClick = { }, colors = IconButtonDefaults.filledIconButtonColors(),
+            ) {
+                Icon(send, contentDescription = null)
+            }
+        }
+    }
+}
+
+private fun TextFieldState.wrapSelection(marker: String) = edit {
+    insert(originalSelection.max, marker)
+    insert(originalSelection.min, marker)
+    selection = TextRange(originalSelection.min + marker.length, originalSelection.max + marker.length)
+}
+
+@Composable
+private fun FormatIconButton(icon: ImageVector, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.focusProperties{canFocus = false}) {
+        Icon(icon, contentDescription = null)
+    }
 }
