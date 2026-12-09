@@ -16,6 +16,7 @@ import io.ktor.serialization.kotlinx.json.*
 import io.ktor.util.*
 import io.ktor.util.cio.*
 import io.ktor.utils.io.*
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
@@ -256,6 +257,10 @@ object RedmineService {
         return client.get("enumerations/issue_priorities.json").body<IssuePrioritiesList>().issuePriorities
     }
 
+    suspend fun listTimeEntryActivities(): List<TimeEntryActivity> {
+        return client.get("enumerations/time_entry_activities.json").body<TimeEntryActivitiesList>().timeEntryActivities
+    }
+
     suspend fun listUserMemberships(projectId: Long, offset: Int, limit: Int): MembershipList {
         return client.get("projects/$projectId/memberships.json") {
             parameter("limit", limit)
@@ -271,7 +276,25 @@ object RedmineService {
         return response.body<UserRoot>().user
     }
 
+    suspend fun listTimeEntries(day: LocalDate): List<TimeEntry> {
+        return client.get("time_entries.json") {
+            parameter("user_id", "me")
+            parameter("from", day)
+            parameter("to", day)
+            parameter("limit", 100)
+        }.body<TimeEntriesList>().timeEntries
+    }
+
     fun clearCredentials() {
         _client = null
+    }
+
+    suspend fun updateTimeEntries(timeEntryFormList: List<TimeEntryForm>) {
+        timeEntryFormList.forEach { timeEntryForm ->
+            client.post("time_entries.json") {
+                contentType(ContentType.Application.Json)
+                setBody(TimeEntryFormRoot(timeEntryForm))
+            }
+        }
     }
 }

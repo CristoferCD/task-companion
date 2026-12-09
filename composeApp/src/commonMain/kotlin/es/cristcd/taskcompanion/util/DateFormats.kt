@@ -1,12 +1,12 @@
 package es.cristcd.taskcompanion.util
 
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -37,4 +37,34 @@ fun Instant.toDefaultFormatString(): String {
     return this.toLocalDateTime(TimeZone.currentSystemDefault()).format(
         LocalDateTime.Format { year(); char('-'); monthNumber(); char('-'); day(); char(' '); hour(); char(':'); minute()}
     )
+}
+
+fun Duration.toStringAtLeastMinutes() = if (this < 1.minutes) {
+    "0m"
+} else if (isInfinite()) {
+    "Infinity"
+} else {
+    val isNegative = isNegative()
+    buildString {
+        if (isNegative) append('-')
+        absoluteValue.toComponents { days, hours, minutes, _, _ ->
+            val hasDays = days != 0L
+            val hasHours = hours != 0
+            val hasMinutes = minutes != 0
+            var components = 0
+            if (hasDays) {
+                append(days).append('d')
+                components++
+            }
+            if (hasHours || (hasDays && hasMinutes)) {
+                if (components++ > 0) append(' ')
+                append(hours).append('h')
+            }
+            if (hasMinutes || hasHours || hasDays) {
+                if (components++ > 0) append(' ')
+                append(minutes).append('m')
+            }
+            if (isNegative && components > 1) insert(1, '(').append(')')
+        }
+    }
 }

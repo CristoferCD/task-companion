@@ -1,6 +1,7 @@
 package es.cristcd.taskcompanion.tracker.dto
 
 import es.cristcd.taskcompanion.persistence.model.Category
+import es.cristcd.taskcompanion.persistence.model.CategoryType
 import es.cristcd.taskcompanion.persistence.model.Task
 import org.jetbrains.exposed.v1.core.ResultRow
 import kotlin.time.ExperimentalTime
@@ -17,6 +18,7 @@ data class TaskDto(
     val categoryId: Int,
     val categoryName: String,
     val color: Long,
+    val isWork: Boolean?
 )
 
 @OptIn(ExperimentalTime::class)
@@ -30,4 +32,5 @@ fun ResultRow.toTaskDto() = TaskDto(
     this[Category.id].value,
     this[Category.name],
     this[Category.color],
+    this[Category.type] == CategoryType.WORK
 )
