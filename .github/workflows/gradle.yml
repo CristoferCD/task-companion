@@ -26,8 +26,8 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
-          distribution: 'temurin'
-          java-package: 'jdk+jmods'
+          distribution: 'corretto'
+          java-package: 'jdk'
 
       - uses: gradle/actions/setup-gradle@v4
 
