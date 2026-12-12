@@ -1,3 +1,4 @@
+import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -12,9 +13,6 @@ plugins {
 kotlin {
     jvmToolchain(25)
     jvm()
-    compilerOptions {
-        freeCompilerArgs.add("-Xexplicit-backing-fields")
-    }
     sourceSets {
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -80,6 +78,18 @@ compose.desktop {
             }
             macOS {
                 packageVersion = "1.5.1"
+            }
+        }
+
+        buildTypes.release {
+            aot {
+                mode = AotMode.AotPrebuild
+                logging = true
+            }
+
+            proguard {
+                configurationFiles.from(project.file("compose-desktop.pro"))
+                optimize.set(false)
             }
         }
     }

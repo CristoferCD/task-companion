@@ -12,11 +12,11 @@ jobs:
         include:
           - os: windows-latest
             artifact-name: windows
-            package-path: composeApp/build/compose/binaries/main/msi/*.msi
+            package-path: composeApp/build/compose/binaries/main-release/msi/*.msi
 
           - os: macos-latest
             artifact-name: macos
-            package-path: composeApp/build/compose/binaries/main/dmg/*.dmg
+            package-path: composeApp/build/compose/binaries/main-release/dmg/*.dmg
 
     runs-on: ${{ matrix.os }}
 
@@ -27,11 +27,12 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
+          java-package: 'jdk+jmods'
 
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build package
-        run: ./gradlew packageDistributionForCurrentOS
+        run: ./gradlew packageReleaseDistributionForCurrentOS
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

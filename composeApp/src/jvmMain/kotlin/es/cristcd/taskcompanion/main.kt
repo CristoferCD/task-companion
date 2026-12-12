@@ -16,8 +16,10 @@ import es.cristcd.taskcompanion.persistence.PersistenceManager
 import es.cristcd.taskcompanion.persistence.model.UserPreferences
 import es.cristcd.taskcompanion.ui.common.SnackbarController
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.delay
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import kotlin.time.Duration.Companion.seconds
 
 private val log = KotlinLogging.logger {}
 
@@ -48,6 +50,11 @@ fun main() {
                             val fontScale = prefs[UserPreferences.fontScalePercent]?.let { it / 100f} ?: 1f
                             density = Density(scale, fontScale)
                         }
+                }
+
+                if (System.getProperty("compose.aot.training-run") == "true") {
+                    delay(10.seconds)
+                    exitApplication()
                 }
             }
             CompositionLocalProvider(LocalDensity provides density) {
