@@ -1,11 +1,10 @@
 package es.cristcd.taskcompanion.redmine
 
 import es.cristcd.taskcompanion.redmine.model.IssuePriority
-import kotlinx.coroutines.*
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.time.sample
 import kotlin.time.Duration.Companion.minutes
 
 object RedmineCache {

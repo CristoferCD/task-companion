@@ -21,22 +21,14 @@ import es.cristcd.taskcompanion.ui.screen.issueexplore.IssueFilter
 import es.cristcd.taskcompanion.ui.screen.version.VersionResult
 import es.cristcd.taskcompanion.ui.screen.version.calculateAnalytics
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.max
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 class DashboardViewmodel : ViewModel() {
 
     private val log = KotlinLogging.logger {  }
@@ -110,6 +102,9 @@ class DashboardViewmodel : ViewModel() {
                 DashboardItem.FollowedVersions -> DashboardGroupContent.VersionList(listFollowedVersions())
             }
         } catch (e: Exception) {
+            if (e is CancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
             log.error(e) {}
             DashboardGroupContent.Error(e.localizedMessage ?: "Error loading items")
         }
@@ -259,7 +254,7 @@ class DashboardViewmodel : ViewModel() {
             val allQueries = RedmineService.listAllQueries()
             val projects = RedmineService.listProjects()
 
-            val queriesByProject = allQueries.groupBy { it.projectId }.map { (projectId, queries) ->
+            val queriesByProject = allQueries.groupBy { it.projectId }.map { [projectId, queries] ->
                 val foundProject = projects.find { it.id == projectId }
                 RedmineQueriesByProject(foundProject?.name ?: "Todos los proyectos", queries)
             }

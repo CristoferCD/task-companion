@@ -34,7 +34,7 @@ fun History(navController: NavHostController, viewmodel: HistoryViewmodel = view
             HorizontalDivider()
         }
         val issuesByDate = issues.value.groupBy { it.lastVisited.toRelativeDayString() }
-        issuesByDate.forEach { (date, issueList) ->
+        issuesByDate.forEach { [date, issueList] ->
             item {
                 Text(
                     date,

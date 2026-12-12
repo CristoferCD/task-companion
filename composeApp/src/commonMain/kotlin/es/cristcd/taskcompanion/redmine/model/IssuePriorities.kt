@@ -3,8 +3,7 @@ package es.cristcd.taskcompanion.redmine.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class IssuePrioritiesList(val issuePriorities: List<IssuePriority>) {
-}
+data class IssuePrioritiesList(val issuePriorities: List<IssuePriority>)
 
 @Serializable
 data class IssuePriority(

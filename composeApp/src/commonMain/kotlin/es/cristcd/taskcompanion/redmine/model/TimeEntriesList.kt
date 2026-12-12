@@ -24,6 +24,4 @@ data class TimeEntry(
     val spentOn: LocalDate,
     val createdOn: Instant,
     val updatedOn: Instant,
-) {
-
-}
+)

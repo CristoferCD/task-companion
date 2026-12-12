@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package es.cristcd.taskcompanion.ui.common
 
 import androidx.compose.foundation.background

@@ -3,14 +3,13 @@ package es.cristcd.taskcompanion.redmine.model
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 @Serializable
 data class ExtendedIssueRoot(val issue: ExtendedIssue)
 
 @Serializable
-data class ExtendedIssue @OptIn(ExperimentalTime::class) constructor(
+data class ExtendedIssue(
     val id: Long,
     val project: IdString,
     val tracker: IdString,
@@ -74,7 +73,7 @@ data class Attachment(
 )
 
 @Serializable
-data class Journal @OptIn(ExperimentalTime::class) constructor(
+data class Journal(
     val id: Long,
     val user: IdString,
     val notes: String?,

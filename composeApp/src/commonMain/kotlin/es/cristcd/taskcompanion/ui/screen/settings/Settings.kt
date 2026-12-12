@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package es.cristcd.taskcompanion.ui.screen.settings
 
 import androidx.compose.animation.SharedTransitionLayout
@@ -21,7 +19,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import es.cristcd.taskcompanion.issue.dto.TagDto
 import es.cristcd.taskcompanion.issue.dto.TagInfoDto
 import es.cristcd.taskcompanion.issue.form.NewTagForm
 import es.cristcd.taskcompanion.persistence.model.CategoryType
@@ -42,7 +39,7 @@ import task_companion.composeapp.generated.resources.*
 import kotlin.time.Clock
 
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun Settings(navController: NavHostController, viewmodel: SettingsViewmodel = viewModel { SettingsViewmodel() }) {
     LaunchedEffect(true) {
@@ -206,7 +203,7 @@ fun CategoryDialog(initialValue: CategoryForm?, projects: List<Project>, onConfi
                 Spacer(Modifier.height(8.dp))
 
                 var name by remember { mutableStateOf(initialValue?.name ?:"") }
-                var redmineId by remember { mutableStateOf<Long?>(initialValue?.redmineId) }
+                var redmineId by remember { mutableStateOf(initialValue?.redmineId) }
 
                 var expanded by remember { mutableStateOf(false) }
                 var selectedOption by remember { mutableStateOf(projects.firstOrNull { it.id == initialValue?.redmineId }) }
@@ -225,7 +222,7 @@ fun CategoryDialog(initialValue: CategoryForm?, projects: List<Project>, onConfi
                         colors = ExposedDropdownMenuDefaults.textFieldColors(),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                     )
 
                     ExposedDropdownMenu(
@@ -407,7 +404,7 @@ fun StatusDialog(initialValue: StatusForm?, redmineStatuses: List<IssueStatus>, 
                 Spacer(Modifier.height(8.dp))
 
                 var name by remember { mutableStateOf(initialValue?.name ?:"") }
-                var redmineId by remember { mutableStateOf<Long?>(initialValue?.redmineId) }
+                var redmineId by remember { mutableStateOf(initialValue?.redmineId) }
 
                 var expanded by remember { mutableStateOf(false) }
                 var selectedOption by remember { mutableStateOf(redmineStatuses.firstOrNull { it.id == initialValue?.redmineId }) }
@@ -426,7 +423,7 @@ fun StatusDialog(initialValue: StatusForm?, redmineStatuses: List<IssueStatus>, 
                         colors = ExposedDropdownMenuDefaults.textFieldColors(),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                     )
 
                     ExposedDropdownMenu(
@@ -653,7 +650,7 @@ fun ColorSelector(initialColor: Long?, onValueChange: (Long) -> Unit) {
                 expanded = paletteDropdownExpanded,
                 onDismissRequest = { paletteDropdownExpanded = false },
             ) {
-                examplePalette.map { colorSuggestion ->
+                examplePalette.forEach { colorSuggestion ->
                     DropdownMenuItem(text = {
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(12.dp).clip(CircleShape).background(Color(colorSuggestion.toColorInt()!!)))

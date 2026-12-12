@@ -17,7 +17,6 @@ import io.ktor.util.*
 import io.ktor.util.cio.*
 import io.ktor.utils.io.*
 import kotlinx.datetime.LocalDate
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 import kotlinx.serialization.modules.SerializersModule
@@ -32,7 +31,6 @@ object RedmineService {
     private val client: HttpClient
         get() = _client ?: error("RedmineService not initialized")
 
-    @OptIn(ExperimentalSerializationApi::class)
     private fun configureClient(url: String, key: String): HttpClient {
         return HttpClient(CIO) {
             install(Logging) {

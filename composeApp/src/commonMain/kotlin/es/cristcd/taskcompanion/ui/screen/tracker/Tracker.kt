@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package es.cristcd.taskcompanion.ui.screen.tracker
 
 import androidx.compose.animation.animateContentSize
@@ -175,7 +177,6 @@ fun TaskEntry(task: TaskDto,
     Spacer(Modifier.height(4.dp))
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewTaskForm(categories: List<CategoryDto>, onSubmit: (TaskForm) -> Unit) {
     val state = rememberTaskFormState()
@@ -396,11 +397,11 @@ class TimeEntryFormState(val task: TaskDto, val totalLocalDuration: Duration, de
 fun TimeLogForm(tasks: List<TaskDto>, timeEntries: List<TimeEntry>, timeEntryActivities: List<TimeEntryActivity>, onSubmit: (List<TimeEntryFormState>) -> Unit, onCancel: () -> Unit) {
     var timeEntryFormList by remember(tasks) {
         val defaultActivity = timeEntryActivities.firstOrNull { it.isDefault }
-        val groupedTasks = tasks.filter { it.redmineId != null }.groupBy { it.redmineId }.map { (_, value) ->
+        val groupedTasks = tasks.filter { it.redmineId != null }.groupBy { it.redmineId }.map { [_, value] ->
             val durations = value.filter { it.end != null && it.isWork == true }.map { it.end!!.minus(it.start) }
             value.first() to if (durations.isEmpty()) Duration.ZERO else durations.reduce { a, b -> a + b }
         }
-        mutableStateOf(groupedTasks.map { (task, duration) -> TimeEntryFormState(task, duration, defaultActivity) })
+        mutableStateOf(groupedTasks.map { [task, duration] -> TimeEntryFormState(task, duration, defaultActivity) })
     }
     val timeEntriesGrouped = timeEntries.groupBy { it.issue?.id }.map { it.value.first().issue to it.value.sumOf { timeEntry -> timeEntry.hours } }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -468,12 +469,12 @@ fun TimeLogForm(tasks: List<TaskDto>, timeEntries: List<TimeEntry>, timeEntryAct
             }
         }
 
-        timeEntriesGrouped.filter { redmineEntry -> tasks.none { it.redmineId == redmineEntry.first?.id } }?.let { redmineOnlyEntries ->
+        timeEntriesGrouped.filter { redmineEntry -> tasks.none { it.redmineId == redmineEntry.first?.id } }.let { redmineOnlyEntries ->
             if (redmineOnlyEntries.isNotEmpty()) {
                 item {
                     Text("Entries only on redmine", style = MaterialTheme.typography.titleSmall)
                 }
-                items(redmineOnlyEntries) { (issue, hourTotal) ->
+                items(redmineOnlyEntries) { [issue, hourTotal] ->
                     Text("#${issue?.id} - ${hourTotal.hours} ", style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -495,7 +496,6 @@ fun TimeLogForm(tasks: List<TaskDto>, timeEntries: List<TimeEntry>, timeEntryAct
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeEntryActivityDropdown(timeEntryActivities: List<TimeEntryActivity>, state: TextFieldState, onSelection: (TimeEntryActivity) -> Unit) {
     var expanded by remember { mutableStateOf(false) }

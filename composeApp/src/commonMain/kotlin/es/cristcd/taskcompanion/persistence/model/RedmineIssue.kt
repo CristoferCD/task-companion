@@ -11,9 +11,7 @@ import kotlinx.serialization.modules.subclass
 import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
 import org.jetbrains.exposed.v1.datetime.timestamp
 import org.jetbrains.exposed.v1.json.json
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 object RedmineIssue : IntIdTable() {
     val data = json<ExtendedIssue>("data", Json {
         ignoreUnknownKeys = true

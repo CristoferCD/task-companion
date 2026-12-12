@@ -9,13 +9,11 @@ import es.cristcd.taskcompanion.filter.form.ColumnSelectionForm
 import es.cristcd.taskcompanion.redmine.RedmineService
 import es.cristcd.taskcompanion.redmine.model.RedmineIssue
 import es.cristcd.taskcompanion.ui.screen.dashboard.RedmineQueriesByProject
-import es.cristcd.taskcompanion.ui.screen.version.VersionResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import kotlin.collections.map
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -40,7 +38,7 @@ class IssueExploreViewmodel: ViewModel() {
 
             val allQueries = RedmineService.listAllQueries()
             val projects = RedmineService.listProjects()
-            val queriesByProject = allQueries.groupBy { it.projectId }.map { (projectId, queries) ->
+            val queriesByProject = allQueries.groupBy { it.projectId }.map { [projectId, queries] ->
                 val foundProject = projects.find { it.id == projectId }
                 RedmineQueriesByProject(foundProject?.name ?: "Todos los proyectos", queries)
             }

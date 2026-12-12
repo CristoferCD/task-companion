@@ -1,11 +1,8 @@
-@file:OptIn(ExperimentalTime::class)
-
 package es.cristcd.taskcompanion.core
 
 import kotlinx.coroutines.flow.flow
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 fun <T> loadCaching(fromDb: JdbcTransaction.() -> Pair<T, Instant>?, fromApi: suspend () -> T, onUpdate: (T) -> Unit) = flow {

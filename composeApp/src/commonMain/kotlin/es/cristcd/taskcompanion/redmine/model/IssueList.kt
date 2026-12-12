@@ -5,7 +5,6 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonClassDiscriminator
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 @Serializable
@@ -27,7 +26,7 @@ data class IssueListAnalytics(
 data class IssueAnalyticsCount(val id: IdString?, val count: Int, val storyPoints: Long)
 
 @Serializable
-data class RedmineIssue @OptIn(ExperimentalTime::class) constructor(
+data class RedmineIssue(
     val id: Long,
     val project: IdString,
     val tracker: IdString,

@@ -46,10 +46,8 @@ import kotlinx.coroutines.flow.debounce
 import org.jetbrains.compose.resources.painterResource
 import task_companion.composeapp.generated.resources.*
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.ExperimentalTime
 
 
-@OptIn(ExperimentalTime::class, ExperimentalMaterial3Api::class)
 @Composable
 fun VersionScreen(id: Long, navController: NavHostController, viewmodel: VersionViewmodel = viewModel { VersionViewmodel() }) {
     LaunchedEffect(id) {
@@ -64,7 +62,6 @@ fun VersionScreen(id: Long, navController: NavHostController, viewmodel: Version
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Version(
     version: VersionResult.Ok,
@@ -282,7 +279,7 @@ fun RowChartByCategory(analytics: IssueListAnalytics) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
+@OptIn(FlowPreview::class)
 @Composable
 fun IssueTable(
     issues: LazyPagingItems<RedmineIssue>,
@@ -346,11 +343,11 @@ fun IssueTable(
                         columnDefinitions.sortedWith(compareBy<ColumnDefinition, Int?>(nullsLast()) { it.visibleIndex }.thenBy { it.label.lowercase() })
                             .forEachIndexed { index, option ->
                                 val selected = option.visibleIndex != null
-                                DropdownMenuItem(
+                                SelectableDropdownMenuItem(
                                     text = { Text(option.label) },
                                     selected = selected,
                                     shapes = MenuDefaults.itemShape(index, columnDefinitions.size),
-                                    trailingIcon = {
+                                    trailingContent = {
                                         if (selected) {
                                             Icon(painterResource(Res.drawable.visibility_24px), contentDescription = null)
                                         } else {

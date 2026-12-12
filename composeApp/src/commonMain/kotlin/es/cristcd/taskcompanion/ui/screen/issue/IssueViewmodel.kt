@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalTime::class)
-
 package es.cristcd.taskcompanion.ui.screen.issue
 
 import androidx.lifecycle.ViewModel
@@ -7,11 +5,7 @@ import androidx.lifecycle.viewModelScope
 import es.cristcd.taskcompanion.core.CachedResult
 import es.cristcd.taskcompanion.core.loadCaching
 import es.cristcd.taskcompanion.events.IssueUpdatedEventBus
-import es.cristcd.taskcompanion.persistence.model.Category
-import es.cristcd.taskcompanion.persistence.model.Issue
-import es.cristcd.taskcompanion.persistence.model.RedmineIssue
-import es.cristcd.taskcompanion.persistence.model.Status
-import es.cristcd.taskcompanion.persistence.model.UserPreferences
+import es.cristcd.taskcompanion.persistence.model.*
 import es.cristcd.taskcompanion.redmine.RedmineService
 import es.cristcd.taskcompanion.redmine.dto.ExtendedIssueDto
 import es.cristcd.taskcompanion.redmine.model.Attachment
@@ -35,7 +29,6 @@ import java.awt.Desktop
 import java.io.File
 import java.net.URI
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 class IssueViewmodel : ViewModel() {
 

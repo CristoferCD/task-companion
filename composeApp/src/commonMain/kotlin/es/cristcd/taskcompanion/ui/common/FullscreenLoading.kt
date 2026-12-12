@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import task_companion.composeapp.generated.resources.Res
 import task_companion.composeapp.generated.resources.arrow_back_24px
-import task_companion.composeapp.generated.resources.arrow_left_24px
 
 @Composable
 fun FullscreenLoading(onCancel: () -> Unit) {

@@ -1,10 +1,7 @@
-@file:OptIn(ExperimentalTime::class)
-
 package es.cristcd.taskcompanion.redmine.model
 
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 @Serializable

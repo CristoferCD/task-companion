@@ -1,10 +1,9 @@
 package es.cristcd.taskcompanion.issue.dto
 
 import es.cristcd.taskcompanion.redmine.model.IdString
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-data class IssueListItemDto @OptIn(ExperimentalTime::class) constructor(
+data class IssueListItemDto(
     val id: Long,
     val project: IdString,
     val status: IdString,

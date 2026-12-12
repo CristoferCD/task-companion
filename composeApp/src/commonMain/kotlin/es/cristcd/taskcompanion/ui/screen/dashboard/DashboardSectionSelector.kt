@@ -25,7 +25,6 @@ import es.cristcd.taskcompanion.persistence.model.DashboardItem
 import org.jetbrains.compose.resources.painterResource
 import task_companion.composeapp.generated.resources.*
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DashboardSectionSelector(
     queries: List<RedmineQueriesByProject>,

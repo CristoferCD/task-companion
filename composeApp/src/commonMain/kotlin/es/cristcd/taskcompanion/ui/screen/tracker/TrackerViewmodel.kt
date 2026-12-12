@@ -46,7 +46,7 @@ class TrackerViewmodel : ViewModel() {
         var localTimeByCategory = emptyList<LocalTimeLogCategoryColor>()
 
         if (tasks.isNotEmpty()) {
-            localTimeByCategory = tasks.groupBy { it.color }.map { (color, taskList) ->
+            localTimeByCategory = tasks.groupBy { it.color }.map { [color, taskList] ->
                 val durations = taskList.filter { it.end != null && it.isWork == true }.map { it.end!!.minus(it.start) }
                 val total = if (durations.isEmpty()) {
                     Duration.ZERO

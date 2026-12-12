@@ -86,5 +86,6 @@ compose.desktop {
 }
 
 tasks.register("printVersionName") {
+    description = "Print version for use in github ci"
     println(compose.desktop.application.nativeDistributions.packageVersion)
 }

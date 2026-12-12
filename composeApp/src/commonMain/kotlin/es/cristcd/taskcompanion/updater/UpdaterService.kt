@@ -18,14 +18,12 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.util.cio.*
 import io.ktor.utils.io.*
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 import java.awt.Desktop
 import java.io.File
 
 object UpdaterService {
-    @OptIn(ExperimentalSerializationApi::class)
     val client = HttpClient(CIO) {
         install(Logging) {
             level = LogLevel.INFO

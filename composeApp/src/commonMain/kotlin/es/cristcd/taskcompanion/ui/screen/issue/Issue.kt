@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.BadgedBox
 import androidx.compose.material.DropdownMenu
-import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.IconButton
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -46,10 +45,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import task_companion.composeapp.generated.resources.*
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class, ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun IssueScreen(issueId: Long, navController: NavHostController, viewmodel: IssueViewmodel = viewModel { IssueViewmodel() }) {
     LaunchedEffect(issueId) {
@@ -85,7 +82,6 @@ fun IssueScreen(issueId: Long, navController: NavHostController, viewmodel: Issu
 
 }
 
-@OptIn(ExperimentalTime::class, ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun Issue(
     issue: ExtendedIssueDto,

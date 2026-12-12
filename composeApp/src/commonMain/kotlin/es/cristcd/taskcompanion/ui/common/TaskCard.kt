@@ -153,7 +153,7 @@ private fun TaskParent(issue: IssueListItemDto) {
     }
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun IssueTags(issueId: Long, tags: List<TagDto>, modifier: Modifier = Modifier) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalArrangement = Arrangement.Center, maxLines = 2, modifier = modifier.padding(2.dp)) {

@@ -309,7 +309,6 @@ private fun TaskFilterRow(tagFilter: List<TagFilterChip>, toggleFilter: (TagDto)
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun <T> LazyStaggeredGridScope.dashboardSection(title: String, onReload: () -> Unit, onList: () -> Unit, onUpdateName: (String) -> Unit, onDelete: () -> Unit, items: List<T>, count: Long?, emptyMessage: String, reloading: Boolean, content: @Composable LazyStaggeredGridItemScope.(T) -> Unit) {
     item(span = StaggeredGridItemSpan.FullLine) {
         SectionTitle(title, onReload, onList, onUpdateName, onDelete, count)

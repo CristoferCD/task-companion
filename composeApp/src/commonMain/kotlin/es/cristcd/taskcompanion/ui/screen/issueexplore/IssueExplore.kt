@@ -80,42 +80,6 @@ fun IssueExplore(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun <T> DropdownFilterOption(label: String, options: List<T>, selectedOption: T = options[0], itemLabel: (T) -> String = { it.toString() }) {
-    var expanded by remember { mutableStateOf(false) }
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = !expanded }
-    ) {
-        TextField(
-            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true),
-            readOnly = true,
-            value = itemLabel(selectedOption),
-            onValueChange = {},
-            label = { Text(label) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            colors = ExposedDropdownMenuDefaults.textFieldColors()
-        )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(itemLabel(option)) },
-                    onClick = {
-//                        selectedOption = option
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DropdownQueriesFilterOption(queries: List<RedmineQueriesByProject>, selectedQuery: Query?, onSelectionChange: (Query) -> Unit) {
     var expanded by remember { mutableStateOf(false) }

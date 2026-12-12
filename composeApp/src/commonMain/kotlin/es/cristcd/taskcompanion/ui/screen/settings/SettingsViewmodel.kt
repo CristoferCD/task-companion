@@ -22,6 +22,8 @@ import es.cristcd.taskcompanion.tracker.form.StatusForm
 import es.cristcd.taskcompanion.updater.GithubRelease
 import es.cristcd.taskcompanion.updater.UpdaterService
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -29,8 +31,6 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityIDFunctionProvider
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import java.awt.Desktop
-import java.net.URI
 
 class SettingsViewmodel : ViewModel() {
     private val log = KotlinLogging.logger {}
@@ -66,6 +66,9 @@ class SettingsViewmodel : ViewModel() {
                 val user = RedmineService.getLoggedUser()
                 redmineUser.emit(RedmineUserResult.Ok(user))
             } catch (e: Exception) {
+                if (e is CancellationException) {
+                    ensureActive()
+                }
                 redmineUser.emit(RedmineUserResult.NotLoggedIn)
             }
         }
@@ -89,6 +92,9 @@ class SettingsViewmodel : ViewModel() {
                 importStatusFromRedmineAfterFirstLogin()
                 redmineUser.emit(RedmineUserResult.Ok(user))
             } catch (e: Exception) {
+                if (e is CancellationException) {
+                    ensureActive()
+                }
                 log.error(e) { "Failed to save redmine settings" }
                 redmineUser.emit(RedmineUserResult.NotLoggedIn)
             }
@@ -98,7 +104,7 @@ class SettingsViewmodel : ViewModel() {
     fun logout() {
         viewModelScope.launch {
             transaction {
-                UserPreferences.update() {
+                UserPreferences.update {
                     it[UserPreferences.redmineId] = null
                     it[UserPreferences.redmineUrl] = null
                     it[UserPreferences.apiKey] = null

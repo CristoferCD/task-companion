@@ -4,10 +4,8 @@ import es.cristcd.taskcompanion.persistence.model.Category
 import es.cristcd.taskcompanion.persistence.model.CategoryType
 import es.cristcd.taskcompanion.persistence.model.Task
 import org.jetbrains.exposed.v1.core.ResultRow
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 data class TaskDto(
     val id: Int,
     val code: String,
@@ -21,7 +19,6 @@ data class TaskDto(
     val isWork: Boolean?
 )
 
-@OptIn(ExperimentalTime::class)
 fun ResultRow.toTaskDto() = TaskDto(
     this[Task.id].value,
     this[Task.code],
