@@ -11,4 +11,5 @@ data class IssueForm(
     val categoryId: Long? = null,
     val trackerId: Long? = null,
     val statusId: Long? = null,
+    val notes: String? = null,
 )
