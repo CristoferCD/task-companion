@@ -31,15 +31,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextEditorState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
@@ -47,8 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import es.cristcd.taskcompanion.core.CachedResult
-import es.cristcd.taskcompanion.events.ShortcutEvent
-import es.cristcd.taskcompanion.events.ShortcutEventBus
 import es.cristcd.taskcompanion.redmine.dto.ExtendedIssueDto
 import es.cristcd.taskcompanion.redmine.dto.JournalDetailDto
 import es.cristcd.taskcompanion.redmine.dto.JournalDto
@@ -58,13 +51,7 @@ import es.cristcd.taskcompanion.ui.common.FullscreenLoading
 import es.cristcd.taskcompanion.ui.common.PriorityIcon
 import es.cristcd.taskcompanion.ui.common.StatusBadge
 import es.cristcd.taskcompanion.ui.common.TimelineNode
-import es.cristcd.taskcompanion.ui.icons.format_bold
-import es.cristcd.taskcompanion.ui.icons.format_h1
-import es.cristcd.taskcompanion.ui.icons.format_h2
-import es.cristcd.taskcompanion.ui.icons.format_h3
-import es.cristcd.taskcompanion.ui.icons.format_italic
-import es.cristcd.taskcompanion.ui.icons.format_underlined
-import es.cristcd.taskcompanion.ui.icons.send
+import es.cristcd.taskcompanion.ui.icons.*
 import es.cristcd.taskcompanion.util.popBackStackIfResumed
 import es.cristcd.taskcompanion.util.trimToComposeLength
 import kotlinx.coroutines.launch
@@ -605,9 +592,12 @@ fun CommentForm(modifier: Modifier = Modifier, onSubmit: (String) -> Unit, onCan
             horizontalArrangement = Arrangement.End
         ) {
             IconButton(
-                onClick = { }, colors = IconButtonDefaults.filledIconButtonColors(),
+                onClick = { if (commentState.text.isNotEmpty()) onSubmit(commentState.text.toString()) }, colors = IconButtonDefaults.filledIconButtonColors(),
             ) {
                 Icon(send, contentDescription = null)
+            }
+            OutlinedIconButton( onClick = onCancel) {
+                Icon(painterResource(Res.drawable.close_small_24px), contentDescription = null)
             }
         }
     }
